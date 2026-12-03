@@ -352,6 +352,9 @@ cdef extern from  "libuvc/libuvc.h":
         int sequence
         #/** Estimate of system time when the device started capturing the image */
         timeval capture_time
+        #/** Device SCR of the frame's last USB packet, same clock as capture_time, in us (0 if unknown) */
+        long long scr_time_us
+        long long dbg_first_pkt_host_us, dbg_eof_host_us, dbg_first_scr_time_us  # DEBUG(scr-gate)
         uvc_device_handle_t * source
         int library_owns_data
     ctypedef uvc_frame uvc_frame_t

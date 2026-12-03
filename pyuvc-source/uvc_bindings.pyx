@@ -129,6 +129,10 @@ cdef class Frame:
     cdef bint owns_uvc_frame
 
     cdef public double timestamp
+    # SCR of the frame's last USB packet (when the camera finished sending it), same
+    # clock as timestamp; 0.0 if the frame carried no SCR
+    cdef public double scr_timestamp
+    cdef public tuple dbg_scr_gate  # DEBUG(scr-gate): (first pkt host, EOF pkt host, first SCR) in s
 
     cdef attach_uvcframe(self,uvc.uvc_frame *uvc_frame,copy=True):
         if copy:
@@ -753,6 +757,9 @@ cdef class Capture:
             raise NotImplementedError(f"Unsupported frame format {uvc_frame.frame_format}")
 
         frame.timestamp = uvc_frame.capture_time.tv_sec + <double>uvc_frame.capture_time.tv_usec * 1e-6
+        frame.scr_timestamp = uvc_frame.scr_time_us * 1e-6
+        frame.dbg_scr_gate = (uvc_frame.dbg_first_pkt_host_us * 1e-6, uvc_frame.dbg_eof_host_us * 1e-6,
+                              uvc_frame.dbg_first_scr_time_us * 1e-6)  # DEBUG(scr-gate)
         return frame
 
 
